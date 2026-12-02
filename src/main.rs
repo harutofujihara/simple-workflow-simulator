@@ -1,13 +1,18 @@
-mod simulator;
+mod config;
 mod controller;
+mod scheduler;
+mod simulator;
 mod task;
+mod visualizer;
 mod worker;
 mod workflow;
-mod scheduler;
-mod visualizer;
+mod workflow_config;
 
+use config::Config;
+use std::fs;
 use task::Task;
 use workflow::Workflow;
+use workflow_config::WorkflowConfig;
 
 // - Workflow
 //   - Task
@@ -16,10 +21,19 @@ use workflow::Workflow;
 // - Controler
 // - Worker
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Hello, world!");
-
     let task = Task::new(1);
+
+    let config_content = fs::read_to_string("config.toml")?;
+    let config: Config = toml::from_str(&config_content)?;
+    let wf_config_content = fs::read_to_string("workflow.toml")?;
+    let wf_config: WorkflowConfig = toml::from_str(&wf_config_content)?;
+
+    println!("{:?}", config);
+    println!("{:?}", wf_config);
+
+    Ok(())
     // first, check if workflow is DAG
     // if not, output error
 
