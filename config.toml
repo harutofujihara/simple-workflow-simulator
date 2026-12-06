@@ -3,4 +3,4 @@ count = 3
 
 [scheduler]
 # FIFO or SJF or LJF
-algorithm = "FIFO"
+algorithm = "fifo"
