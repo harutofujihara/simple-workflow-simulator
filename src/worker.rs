@@ -1,20 +1,46 @@
-use crate::task::TaskId;
+use crate::{
+    task::{Task, TaskId},
+    workflow::Workflow,
+};
 
 pub trait Worker {
-    fn allocate_task(&mut self, task: TaskId);
-    fn tick(&self);
+    fn assign_task(&mut self, workflow: &mut Workflow, task_id: TaskId);
+    fn deassign(&mut self);
+    fn tick(&mut self, workflow: &mut Workflow);
+    fn is_idle(&self) -> bool;
 }
 
+#[derive(Default)]
 pub struct SimpleWorker {
-    task_id: TaskId,
+    pub task_id: Option<TaskId>,
 }
 
 impl Worker for SimpleWorker {
-    fn allocate_task(&mut self, task_id: TaskId) {
-        self.task_id = task_id;
+    fn assign_task(&mut self, workflow: &mut Workflow, task_id: TaskId) {
+        self.task_id = Some(task_id);
+        if workflow.start_task(task_id) {
+            self.deassign();
+        }
     }
 
-    fn tick(&self) {
-        todo!()
+    fn deassign(&mut self) {
+        self.task_id = None;
+    }
+
+    /// progress assigned task
+    /// if task is not assigned, do nothing
+    fn tick(&mut self, workflow: &mut Workflow) {
+        if let Some(id) = self.task_id {
+            if workflow.tick(id) {
+                self.deassign()
+            }
+        }
+    }
+
+    fn is_idle(&self) -> bool {
+        match self.task_id {
+            None => true,
+            _ => false,
+        }
     }
 }

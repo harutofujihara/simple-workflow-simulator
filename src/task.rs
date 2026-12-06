@@ -1,6 +1,6 @@
 pub type TaskId = usize;
 
-pub enum Status {
+pub enum TaskStatus {
     Waiting,
     Ready,
     Running,
@@ -9,9 +9,9 @@ pub enum Status {
 }
 
 pub struct Task {
-    id: TaskId,
+    pub id: TaskId,
     name: String,
-    status: Status,
+    status: TaskStatus,
     duration: usize,
     dependencies: Vec<TaskId>,
     // retry_count: u8,
@@ -22,9 +22,45 @@ impl Task {
         Self {
             id,
             name,
-            status: Status::Waiting,
+            status: TaskStatus::Waiting,
             duration,
             dependencies,
+        }
+    }
+
+    pub fn start(&mut self) {
+        self.status = TaskStatus::Running;
+    }
+
+    pub fn tick(&mut self) {
+        self.duration -= 1;
+
+        if self.duration <= 0 {
+            self.status = TaskStatus::Succeeded;
+        }
+    }
+
+    pub fn is_succeeded(&self) -> bool {
+        match self.status {
+            TaskStatus::Succeeded => true,
+            _ => false,
+        }
+    }
+
+    pub fn is_ready(&self) -> bool {
+        match self.status {
+            TaskStatus::Ready => true,
+            _ => false,
+        }
+    }
+
+    pub fn resolve_dependency(&mut self, task_id: TaskId) {
+        if let Some(pos) = self.dependencies.iter().position(|id| *id == task_id) {
+            self.dependencies.remove(pos);
+
+            if self.dependencies.len() == 0 {
+                self.status = TaskStatus::Ready
+            }
         }
     }
 }

@@ -1,5 +1,7 @@
+use crate::{controller::WorkflowExecutionStatus, workflow::Workflow};
+
 pub trait Visualizer {
-    fn tick(&self);
+    fn tick(&self, status: &WorkflowExecutionStatus);
 }
 
 pub struct TuiVisualizer {}
@@ -11,7 +13,7 @@ impl TuiVisualizer {
 }
 
 impl Visualizer for TuiVisualizer {
-    fn tick(&self) {
+    fn tick(&self, status: &WorkflowExecutionStatus) {
         todo!()
     }
 }

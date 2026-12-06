@@ -1,8 +1,11 @@
+use std::any::Any;
+
 use crate::config::{Config, SchedulingAlgorithm};
 use crate::scheduler::{FIFOScheduler, LJFScheduler, SJFScheduler, Scheduler};
 use crate::worker::{SimpleWorker, Worker};
 use crate::workflow::{Workflow, WorkflowError};
 
+pub struct WorkflowExecutionStatus {}
 pub struct Controler {
     scheduler: Box<dyn Scheduler>,
     workers: Vec<Box<dyn Worker>>,
@@ -10,7 +13,7 @@ pub struct Controler {
 }
 
 impl Controler {
-    pub fn new(workflow: Workflow, config: Config) -> Result<Self, WorkflowError> {
+    pub fn new(workflow: Workflow, config: Config) -> Self {
         let scheduler: Box<dyn Scheduler> = match config.scheduler.algorithm {
             SchedulingAlgorithm::Fifo => Box::new(FIFOScheduler),
             SchedulingAlgorithm::Sjf => Box::new(SJFScheduler),
@@ -22,14 +25,31 @@ impl Controler {
             workers.push(Box::new(SimpleWorker::default()));
         }
 
-        Ok(Self {
+        Self {
             scheduler: scheduler,
             workers,
             workflow,
-        })
+        }
     }
 
-    pub fn tick() {
+    pub fn tick(&mut self) -> &WorkflowExecutionStatus {
+        // While idle workers remain and ready tasks exist,
+        // assign next task to the worker
+        while let Some(worker) = self.workers.iter_mut().find(|w| w.is_idle())
+            && let Some(next_task_id) = self.scheduler.next_task(&self.workflow.ready_tasks())
+        {
+            worker.assign_task(&mut self.workflow, next_task_id);
+        }
+
+        // tick each worker
+        self.workers
+            .iter_mut()
+            .for_each(|worker| worker.tick(&mut self.workflow));
+
         todo!()
+    }
+
+    pub fn is_finished(&self) -> bool {
+        false
     }
 }

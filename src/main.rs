@@ -23,7 +23,6 @@ use workflow_config::WorkflowConfig;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Hello, world!");
-    let task = Task::new(1);
 
     let config_content = fs::read_to_string("config.toml")?;
     let config: Config = toml::from_str(&config_content)?;

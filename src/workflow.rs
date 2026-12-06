@@ -1,9 +1,16 @@
 use crate::task::Task;
+use crate::task::TaskId;
 use crate::workflow_config::TaskConfig;
 use crate::workflow_config::WorkflowConfig;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::collections::VecDeque;
+
+pub enum WorkflowStatus {
+    Waiting,
+    Running,
+    Succeeded,
+}
 
 pub struct Workflow {
     name: String,
@@ -111,11 +118,58 @@ impl Workflow {
         Ok(Self::build_workflow(config))
     }
 
-    fn status() {
+    pub fn status(&self) {
         todo!()
     }
 
-    fn ready_tasks() {
-        todo!()
+    pub fn ready_tasks(&self) -> Vec<&Task> {
+        self.tasks.iter().filter(|t| t.is_ready()).collect()
+    }
+
+    fn get_task_by_id(&mut self, task_id: TaskId) -> &mut Task {
+        self.tasks.iter_mut().find(|t| t.id == task_id).unwrap()
+    }
+
+    /// Start executing task
+    /// if task duration is zero from the beginning,
+    /// it's immediately done
+    ///
+    /// # Returns
+    /// true if the task is completed
+    /// otherwise false
+    pub fn start_task(&mut self, task_id: TaskId) -> bool {
+        let task = self.get_task_by_id(task_id);
+        task.start();
+
+        let is_succeeded = task.is_succeeded();
+        if is_succeeded {
+            self.resolve_dependency(task_id);
+        }
+
+        is_succeeded
+    }
+
+    /// progress task
+    ///
+    /// # Returns
+    ///
+    /// true if the task is completed
+    /// otherwise false
+    pub fn tick(&mut self, task_id: TaskId) -> bool {
+        let task = self.get_task_by_id(task_id);
+        task.tick();
+
+        let is_succeeded = task.is_succeeded();
+        if is_succeeded {
+            self.resolve_dependency(task_id);
+        }
+
+        is_succeeded
+    }
+
+    fn resolve_dependency(&mut self, task_id: TaskId) {
+        self.tasks.iter_mut().for_each(|target| {
+            target.resolve_dependency(task_id);
+        });
     }
 }
