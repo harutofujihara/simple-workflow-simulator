@@ -12,9 +12,10 @@ use crate::workflow_config::WorkflowConfig;
 /// - Workflow lifecycle::
 ///   - lifecycle per a workflow
 ///   - Workflow, tasks
-pub struct simulator {
+pub struct simulator{
     controller: Controler,
     visualizer: Box<dyn Visualizer>,
+    // workflow: Workflow,
 }
 
 impl simulator {
@@ -37,10 +38,10 @@ impl simulator {
         // generate from workflow.toml
         // let mut workflow =
 
-        // while (!workflow.is_finished()) {
+        while (!workflow.is_finished()) {
         // sleep 1 seconds
         // controller.tick()
         // visualizer.tick()
-        // }
+        }
     }
 }

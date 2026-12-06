@@ -1,14 +1,7 @@
-use crate::config::Config;
-use crate::config::SchedulingAlgorithm;
-use crate::scheduler::FIFOScheduler;
-use crate::scheduler::LJFScheduler;
-use crate::scheduler::SJFScheduler;
-use crate::scheduler::Scheduler;
-use crate::worker;
-use crate::worker::SimpleWorker;
-use crate::worker::Worker;
-use crate::workflow::Workflow;
-use crate::workflow::WorkflowError;
+use crate::config::{Config, SchedulingAlgorithm};
+use crate::scheduler::{FIFOScheduler, LJFScheduler, SJFScheduler, Scheduler};
+use crate::worker::{SimpleWorker, Worker};
+use crate::workflow::{Workflow, WorkflowError};
 
 pub struct Controler {
     scheduler: Box<dyn Scheduler>,
