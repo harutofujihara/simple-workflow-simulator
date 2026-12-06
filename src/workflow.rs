@@ -75,11 +75,27 @@ impl Workflow {
     }
 
     fn build_workflow(config: &WorkflowConfig) -> Workflow {
+        let mut name_to_id: HashMap<&str, usize> = HashMap::new();
+        let mut id: usize = 1;
+        config.tasks.iter().for_each(|t| {
+            name_to_id.insert(&t.name.as_str(), id);
+            id += 1;
+        });
+
         let tasks = config
             .tasks
             .iter()
-            .enumerate()
-            .map(|(i, t)| Task::new(i, t.name.clone(), t.duration, t.dependencies))
+            .map(|t| {
+                Task::new(
+                    name_to_id[t.name.as_str()],
+                    t.name.clone(),
+                    t.duration,
+                    t.dependencies
+                        .iter()
+                        .map(|d| name_to_id[d.as_str()])
+                        .collect(),
+                )
+            })
             .collect();
 
         Workflow {
