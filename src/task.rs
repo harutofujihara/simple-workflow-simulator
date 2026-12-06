@@ -1,5 +1,4 @@
-pub type TaskId = u8;
-pub type Duration = u32;
+pub type TaskId = usize;
 
 pub enum Status {
     Waiting,
@@ -13,20 +12,19 @@ pub struct Task {
     id: TaskId,
     name: String,
     status: Status,
-    duration: Duration,
+    duration: usize,
     dependencies: Vec<TaskId>,
-    retry_count: u8,
+    // retry_count: u8,
 }
 
 impl Task {
-    pub fn new(id: TaskId) -> Self {
+    pub fn new(id: TaskId, name: String, duration: usize, dependencies: Vec<TaskId>) -> Self {
         Self {
             id,
-            name: "test".to_string(),
+            name,
             status: Status::Waiting,
-            duration: 32,
-            dependencies: vec![],
-            retry_count: 2,
+            duration,
+            dependencies,
         }
     }
 }
