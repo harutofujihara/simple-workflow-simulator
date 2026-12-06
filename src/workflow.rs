@@ -90,7 +90,7 @@ impl Workflow {
 
     pub fn new(config: &WorkflowConfig) -> Result<Self, WorkflowError> {
         Self::validate_no_duplicate(config)?;
-        Self::validate_dag_structure(config);
+        Self::validate_dag_structure(config)?;
 
         Ok(Self::build_workflow(config))
     }
