@@ -27,11 +27,10 @@ $ cargo run --config sjf_config.toml --workflow approval_workflow.toml
 Arguments are optional. If they are not given, fallback to `config.toml` and `workflow.toml` respectively.
 
 ## Configuration
-### Simulation Configuration Example
-`config.toml`
+### Simulation Configuration Example (config.toml)
 ```toml
 [worker]
-count = 3
+count = 2
 
 [scheduler]
 # Scheduling algorithm
@@ -43,9 +42,8 @@ count = 3
 algorithm = "sjf"
 ```
 
-### Workflow Example
+### Workflow Example (workflow.yaml)
 Task names must be unique, and dependencies must form a directed acyclic graph (DAG).
-`workflow.toml`
 ```toml
 name = "mini-ex-etl"
 
