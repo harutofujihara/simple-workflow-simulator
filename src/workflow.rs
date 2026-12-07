@@ -2,20 +2,14 @@ use crate::task::Task;
 use crate::task::TaskExecutionStatus;
 use crate::task::TaskId;
 use crate::task::TaskStatus;
-use crate::workflow_config::TaskConfig;
 use crate::workflow_config::WorkflowConfig;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::collections::VecDeque;
 
-pub enum WorkflowStatus {
-    Waiting,
-    Running,
-    Succeeded,
-}
-
 #[derive(Debug)]
 pub struct WorkflowExecutionStatus<'a> {
+    pub workflow_name: &'a str,
     pub task_statuses: Vec<TaskExecutionStatus<'a>>,
 }
 
@@ -79,20 +73,15 @@ impl Workflow {
 
         while !q.is_empty() {
             let current_name = q.pop_front().unwrap();
-            let current: &TaskConfig = config
-                .tasks
-                .iter()
-                .find(|t| t.name == current_name)
-                .unwrap();
 
             config.tasks.iter().for_each(|task| {
-                if task.dependencies.iter().any(|d| d.as_str() == current_name) {
-                    if let Some(indegree) = indegrees.get_mut(task.name.as_str()) {
-                        *indegree -= 1;
-                        if *indegree == 0 {
-                            q.push_back(&task.name);
-                            passed_count += 1;
-                        }
+                if task.dependencies.iter().any(|d| d.as_str() == current_name)
+                    && let Some(indegree) = indegrees.get_mut(task.name.as_str())
+                {
+                    *indegree -= 1;
+                    if *indegree == 0 {
+                        q.push_back(&task.name);
+                        passed_count += 1;
                     }
                 }
             });
@@ -109,7 +98,7 @@ impl Workflow {
         let mut name_to_id: HashMap<&str, usize> = HashMap::new();
         let mut id: usize = 1;
         config.tasks.iter().for_each(|t| {
-            name_to_id.insert(&t.name.as_str(), id);
+            name_to_id.insert(t.name.as_str(), id);
             id += 1;
         });
 
@@ -202,8 +191,9 @@ impl Workflow {
         });
     }
 
-    pub fn get_execution_status(&self) -> WorkflowExecutionStatus {
+    pub fn get_execution_status(&self) -> WorkflowExecutionStatus<'_> {
         WorkflowExecutionStatus {
+            workflow_name: &self.name,
             task_statuses: self
                 .tasks
                 .iter()

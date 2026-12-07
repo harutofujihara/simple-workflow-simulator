@@ -1,7 +1,4 @@
-use crate::{
-    task::{Task, TaskId},
-    workflow::Workflow,
-};
+use crate::{task::TaskId, workflow::Workflow};
 
 pub trait Worker {
     fn pre_tick(&mut self);
@@ -60,10 +57,7 @@ impl Worker for SimpleWorker {
     }
 
     fn is_idle(&self) -> bool {
-        match self.task_id {
-            None => true,
-            _ => false,
-        }
+        self.task_id.is_none()
     }
 
     fn get_id(&self) -> usize {

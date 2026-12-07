@@ -1,4 +1,4 @@
-use crate::{controller::ExecutionStatus, worker, workflow::Workflow};
+use crate::controller::ExecutionStatus;
 use std::io::{self, Write};
 
 pub trait Visualizer {
@@ -19,6 +19,8 @@ impl TuiVisualizer {
     }
 
     fn draw(&self, status: &ExecutionStatus) -> io::Result<()> {
+        println!("Workflow: {}", status.workflow_status.workflow_name);
+
         println!(
             "| {:10} | {:10} | {:20} | Progress",
             "Worker", "Status", "Task"
@@ -33,7 +35,6 @@ impl TuiVisualizer {
                     .find(|t| t.task_id == task_id)
                     .unwrap();
                 println!(
-                    // "| {:10} | {:15} | {} {:3}%",
                     "| {:<10.10} | {:<10.10} | {:<20.20} | {:<20.20} {:3}% |",
                     format!("Worker {}", worker_status.worker_id),
                     "Running",

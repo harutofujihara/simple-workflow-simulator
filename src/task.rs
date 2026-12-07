@@ -6,13 +6,13 @@ pub enum TaskStatus {
     Ready,
     Running,
     Succeeded,
-    Failed,
+    // Failed,
 }
 
 #[derive(Debug)]
 pub struct TaskExecutionStatus<'a> {
     pub task_id: TaskId,
-    pub status: &'a TaskStatus,
+    // pub status: &'a TaskStatus,
     pub task_name: &'a str,
     pub duration: usize,
     pub processed_duration: usize,
@@ -60,24 +60,18 @@ impl Task {
     }
 
     pub fn is_succeeded(&self) -> bool {
-        match self.status {
-            TaskStatus::Succeeded => true,
-            _ => false,
-        }
+        matches!(self.status, TaskStatus::Succeeded)
     }
 
     pub fn is_ready(&self) -> bool {
-        match self.status {
-            TaskStatus::Ready => true,
-            _ => false,
-        }
+        matches!(self.status, TaskStatus::Ready)
     }
 
     pub fn resolve_dependency(&mut self, task_id: TaskId) {
         if let Some(pos) = self.dependencies.iter().position(|id| *id == task_id) {
             self.dependencies.remove(pos);
 
-            if self.dependencies.len() == 0 {
+            if self.dependencies.is_empty() {
                 self.status = TaskStatus::Ready
             }
         }
@@ -87,22 +81,13 @@ impl Task {
         self.id
     }
 
-    pub fn get_name(&self) -> &str {
-        &self.name
-    }
-
     pub fn get_duration(&self) -> usize {
         self.duration
     }
 
-    pub fn get_progress(&self) -> f32 {
-        (self.processed_duration) as f32 / (self.duration) as f32
-    }
-
-    pub fn get_execution_status(&self) -> TaskExecutionStatus {
+    pub fn get_execution_status(&self) -> TaskExecutionStatus<'_> {
         TaskExecutionStatus {
             task_id: self.id,
-            status: &self.status,
             task_name: &self.name,
             duration: self.duration,
             processed_duration: self.processed_duration,

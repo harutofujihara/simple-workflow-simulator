@@ -1,10 +1,8 @@
-use std::any::Any;
-
 use crate::config::{Config, SchedulingAlgorithm};
 use crate::scheduler::{LJFScheduler, SJFScheduler, Scheduler};
-use crate::task::{TaskExecutionStatus, TaskId, TaskStatus};
+use crate::task::TaskId;
 use crate::worker::{SimpleWorker, Worker};
-use crate::workflow::{Workflow, WorkflowError, WorkflowExecutionStatus};
+use crate::workflow::{Workflow, WorkflowExecutionStatus};
 
 #[derive(Debug)]
 pub struct ExecutionStatus<'a> {
@@ -35,21 +33,19 @@ impl Controler {
         };
 
         let mut workers: Vec<Box<dyn Worker>> = vec![];
-        let mut worker_id = 1;
-        for _ in 0..(config.worker.count) {
+        for worker_id in (1..).take(config.worker.count) {
             workers.push(Box::new(SimpleWorker::new(worker_id)));
-            worker_id += 1;
         }
 
         Self {
-            scheduler: scheduler,
+            scheduler,
             workers,
             workflow,
             elapsed_unit: 0,
         }
     }
 
-    pub fn tick(&mut self) -> ExecutionStatus {
+    pub fn tick(&mut self) -> ExecutionStatus<'_> {
         // deassign tasks completed from worker
         self.workers.iter_mut().for_each(|worker| worker.pre_tick());
 
@@ -81,7 +77,7 @@ impl Controler {
             workflow_status: self.workflow.get_execution_status(),
         }
     }
-    pub fn status(&self) -> ExecutionStatus {
+    pub fn status(&self) -> ExecutionStatus<'_> {
         ExecutionStatus {
             elapsed_unit: self.elapsed_unit,
             worker_statuses: self
