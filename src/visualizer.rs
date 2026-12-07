@@ -35,7 +35,7 @@ impl Visualizer for TuiVisualizer {
                 println!(
                     // "| {:10} | {:15} | {} {:3}%",
                     "| {:<10.10} | {:<10.10} | {:<20.20} | {:<20.20} {:3}% |",
-                    worker_status.worker_id,
+                    format!("Worker {}", worker_status.worker_id),
                     "Running",
                     task.task_name,
                     self.progress_bar(task.processed_duration, task.duration),
@@ -44,7 +44,11 @@ impl Visualizer for TuiVisualizer {
             } else {
                 println!(
                     "| {:<10.10} | {:<10.10} | {:<20.20} | {:<20.20} {:4} |",
-                    worker_status.worker_id, "Idle", "-", "-", ""
+                    format!("Worker {}", worker_status.worker_id),
+                    "Idle",
+                    "-",
+                    "-",
+                    ""
                 );
             }
         }

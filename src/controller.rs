@@ -37,10 +37,7 @@ impl Controler {
         let mut workers: Vec<Box<dyn Worker>> = vec![];
         let mut worker_id = 1;
         for _ in 0..(config.worker.count) {
-            workers.push(Box::new(SimpleWorker {
-                id: worker_id,
-                task_id: None,
-            }));
+            workers.push(Box::new(SimpleWorker::new(worker_id)));
             worker_id += 1;
         }
 
@@ -53,10 +50,11 @@ impl Controler {
     }
 
     pub fn tick(&mut self) -> ExecutionStatus {
+        // deassign tasks completed from worker
+        self.workers.iter_mut().for_each(|worker| worker.pre_tick());
+
         // While idle workers remain and ready tasks exist,
         // assign next task to the worker
-        println!("{}", self.workflow.ready_tasks().len());
-        println!("!!!!!");
         while let Some(worker) = self.workers.iter_mut().find(|w| w.is_idle())
             && let Some(next_task_id) = self.scheduler.next_task(&self.workflow.ready_tasks())
         {

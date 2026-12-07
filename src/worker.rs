@@ -4,6 +4,7 @@ use crate::{
 };
 
 pub trait Worker {
+    fn pre_tick(&mut self);
     fn assign_task(&mut self, workflow: &mut Workflow, task_id: TaskId);
     fn deassign(&mut self);
     fn tick(&mut self, workflow: &mut Workflow);
@@ -16,9 +17,26 @@ pub trait Worker {
 pub struct SimpleWorker {
     pub id: usize,
     pub task_id: Option<TaskId>,
+    prev_task_completed: bool,
+}
+impl SimpleWorker {
+    pub fn new(id: usize) -> Self {
+        Self {
+            id,
+            task_id: None,
+            prev_task_completed: false,
+        }
+    }
 }
 
 impl Worker for SimpleWorker {
+    fn pre_tick(&mut self) {
+        if self.prev_task_completed {
+            self.deassign();
+            self.prev_task_completed = false;
+        }
+    }
+
     fn assign_task(&mut self, workflow: &mut Workflow, task_id: TaskId) {
         self.task_id = Some(task_id);
         if workflow.start_task(task_id) {
@@ -34,9 +52,10 @@ impl Worker for SimpleWorker {
     /// if task is not assigned, do nothing
     fn tick(&mut self, workflow: &mut Workflow) {
         if let Some(id) = self.task_id {
-            if workflow.tick(id) {
-                self.deassign()
-            }
+            self.prev_task_completed = workflow.tick(id);
+            // if workflow.tick(id) {
+            //     self.deassign()
+            // }
         }
     }
 

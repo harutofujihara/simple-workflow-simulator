@@ -147,10 +147,6 @@ impl Workflow {
         Ok(Self::build_workflow(config))
     }
 
-    pub fn status(&self) {
-        todo!()
-    }
-
     pub fn ready_tasks(&self) -> Vec<&Task> {
         self.tasks.iter().filter(|t| t.is_ready()).collect()
     }
@@ -204,13 +200,6 @@ impl Workflow {
         self.tasks.iter_mut().for_each(|target| {
             target.resolve_dependency(task_id);
         });
-    }
-
-    pub fn get_task_name_by_id(&self, task_id: TaskId) -> Option<&str> {
-        self.tasks
-            .iter()
-            .find(|t| t.get_id() == task_id)
-            .map(|t| t.get_name())
     }
 
     pub fn get_execution_status(&self) -> WorkflowExecutionStatus {

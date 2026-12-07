@@ -35,7 +35,6 @@ impl Simulator {
             // sleep 1 seconds
             thread::sleep(Duration::from_secs(1));
             let status = self.controller.tick();
-            // println!("{:?}", status);
             self.visualizer.render(&status)?;
         }
         Ok(())
