@@ -16,7 +16,7 @@ pub enum WorkflowStatus {
 
 #[derive(Debug)]
 pub struct WorkflowExecutionStatus<'a> {
-    task_statuses: Vec<TaskExecutionStatus<'a>>,
+    pub task_statuses: Vec<TaskExecutionStatus<'a>>,
 }
 
 #[derive(Debug)]

@@ -8,18 +8,16 @@ use crate::workflow::{Workflow, WorkflowError, WorkflowExecutionStatus};
 
 #[derive(Debug)]
 pub struct ExecutionStatus<'a> {
-    elapsed_unit: usize,
+    pub elapsed_unit: usize,
     // task_execution_statuses: Vec<TaskExecutionStatus>,
-    worker_statuses: Vec<WorkerStatus>,
-    workflow_status: WorkflowExecutionStatus<'a>,
+    pub worker_statuses: Vec<WorkerStatus>,
+    pub workflow_status: WorkflowExecutionStatus<'a>,
 }
 
 #[derive(Debug)]
 pub struct WorkerStatus {
-    worker_id: usize,
-    task_id: Option<TaskId>,
-    // task_name: Option<&'a str>,
-    // progress: f32,
+    pub worker_id: usize,
+    pub task_id: Option<TaskId>,
 }
 
 pub struct Controler {

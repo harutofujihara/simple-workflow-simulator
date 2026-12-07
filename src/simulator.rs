@@ -26,17 +26,18 @@ impl Simulator {
 
         Ok(Self {
             controller: Controler::new(workflow, config),
-            visualizer: Box::new(TuiVisualizer::new()),
+            visualizer: Box::new(TuiVisualizer {}),
         })
     }
 
-    pub fn simulate(&mut self) {
+    pub fn simulate(&mut self) -> std::io::Result<()> {
         while !self.controller.is_finished() {
             // sleep 1 seconds
             thread::sleep(Duration::from_secs(1));
             let status = self.controller.tick();
-            println!("{:?}", status)
-            // self.visualizer.tick(&status);
+            // println!("{:?}", status);
+            self.visualizer.render(&status)?;
         }
+        Ok(())
     }
 }
