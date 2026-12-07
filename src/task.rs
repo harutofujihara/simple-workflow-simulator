@@ -9,7 +9,7 @@ pub enum TaskStatus {
 }
 
 pub struct Task {
-    pub id: TaskId,
+    id: TaskId,
     name: String,
     status: TaskStatus,
     duration: usize,
@@ -62,5 +62,13 @@ impl Task {
                 self.status = TaskStatus::Ready
             }
         }
+    }
+
+    pub fn get_id(&self) -> TaskId {
+        self.id
+    }
+
+    pub fn get_duration(&self) -> usize {
+        self.duration
     }
 }
