@@ -5,24 +5,39 @@ pub trait Scheduler {
     fn next_task(&self, ready_tasks: &[&Task]) -> Option<TaskId>;
 }
 
-pub struct FIFOScheduler;
 pub struct SJFScheduler;
 pub struct LJFScheduler;
 
-impl Scheduler for FIFOScheduler {
-    fn next_task(&self, ready_tasks: &[&Task]) -> Option<TaskId> {
-        todo!()
-    }
-}
-
 impl Scheduler for SJFScheduler {
     fn next_task(&self, ready_tasks: &[&Task]) -> Option<TaskId> {
-        todo!()
+        if ready_tasks.is_empty() {
+            return None;
+        }
+
+        let mut result = ready_tasks[0];
+        ready_tasks.iter().for_each(|t| {
+            if t.get_duration() < result.get_duration() {
+                result = t;
+            }
+        });
+
+        Some(result.get_id())
     }
 }
 
 impl Scheduler for LJFScheduler {
     fn next_task(&self, ready_tasks: &[&Task]) -> Option<TaskId> {
-        todo!()
+        if ready_tasks.is_empty() {
+            return None;
+        }
+
+        let mut result = ready_tasks[0];
+        ready_tasks.iter().for_each(|t| {
+            if result.get_duration() < t.get_duration() {
+                result = t;
+            }
+        });
+
+        Some(result.get_id())
     }
 }
