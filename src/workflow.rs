@@ -17,10 +17,23 @@ pub struct Workflow {
     tasks: Vec<Task>,
 }
 
+/// An invalid board size or move.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorkflowError {
     // Invalid DAG, duplicate tasks
     Invalid,
 }
+impl std::fmt::Display for WorkflowError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Invalid {} => {
+                write!(f, "invalid dag")
+            }
+        }
+    }
+}
+
+impl std::error::Error for WorkflowError {}
 
 impl Workflow {
     fn has_duplicate_strings(items: &[&str]) -> bool {
@@ -31,7 +44,7 @@ impl Workflow {
     /// validate if there is no duplicate nodes
     fn validate_no_duplicate(config: &WorkflowConfig) -> Result<(), WorkflowError> {
         let task_names: Vec<&str> = config.tasks.iter().map(|t| t.name.as_str()).collect();
-        if !Self::has_duplicate_strings(&task_names) {
+        if Self::has_duplicate_strings(&task_names) {
             Err(WorkflowError::Invalid)
         } else {
             Ok(())
@@ -64,14 +77,17 @@ impl Workflow {
                 .find(|t| t.name == current_name)
                 .unwrap();
 
-            for next_name in &current.dependencies {
-                if indegrees.contains_key(next_name.as_str()) {
-                    *indegrees.get_mut(next_name.as_str()).unwrap() -= 1;
+            config.tasks.iter().for_each(|task| {
+                if task.dependencies.iter().any(|d| d.as_str() == current_name) {
+                    if let Some(indegree) = indegrees.get_mut(task.name.as_str()) {
+                        *indegree -= 1;
+                        if *indegree == 0 {
+                            q.push_back(&task.name);
+                            passed_count += 1;
+                        }
+                    }
                 }
-                if *indegrees.get(next_name.as_str()).unwrap() == 0 {
-                    q.push_back(next_name);
-                }
-            }
+            });
         }
 
         if passed_count != config.tasks.len() {

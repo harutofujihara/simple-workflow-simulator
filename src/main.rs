@@ -14,6 +14,8 @@ use task::Task;
 use workflow::Workflow;
 use workflow_config::WorkflowConfig;
 
+use crate::simulator::Simulator;
+
 // - Workflow
 //   - Task
 //     - Status
@@ -29,8 +31,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let wf_config_content = fs::read_to_string("workflow.toml")?;
     let wf_config: WorkflowConfig = toml::from_str(&wf_config_content)?;
 
-    println!("{:?}", config);
-    println!("{:?}", wf_config);
+    let mut simulator = Simulator::new(config, wf_config)?;
+
+    simulator.simulate();
+
+    // println!("{:?}", config);
+    // println!("{:?}", wf_config);
 
     Ok(())
     // first, check if workflow is DAG
