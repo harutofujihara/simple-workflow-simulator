@@ -10,6 +10,14 @@ pub enum TaskStatus {
 }
 
 #[derive(Debug)]
+pub struct TaskExecutionStatus<'a> {
+    task_id: TaskId,
+    status: &'a TaskStatus,
+    task_name: &'a str,
+    progress: f32,
+}
+
+#[derive(Debug)]
 pub struct Task {
     id: TaskId,
     name: String,
@@ -90,7 +98,12 @@ impl Task {
         (self.processed_duration) as f32 / (self.duration) as f32
     }
 
-    // pub fn get_execution_status(&self) -> TaskExecutionStatus {
-    //     todo!()
-    // }
+    pub fn get_execution_status(&self) -> TaskExecutionStatus {
+        TaskExecutionStatus {
+            task_id: self.id,
+            status: &self.status,
+            task_name: &self.name,
+            progress: (self.processed_duration) as f32 / (self.duration) as f32,
+        }
+    }
 }

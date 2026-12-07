@@ -1,4 +1,5 @@
 use crate::task::Task;
+use crate::task::TaskExecutionStatus;
 use crate::task::TaskId;
 use crate::task::TaskStatus;
 use crate::workflow_config::TaskConfig;
@@ -11,6 +12,11 @@ pub enum WorkflowStatus {
     Waiting,
     Running,
     Succeeded,
+}
+
+#[derive(Debug)]
+pub struct WorkflowExecutionStatus<'a> {
+    task_statuses: Vec<TaskExecutionStatus<'a>>,
 }
 
 #[derive(Debug)]
@@ -205,5 +211,19 @@ impl Workflow {
             .iter()
             .find(|t| t.get_id() == task_id)
             .map(|t| t.get_name())
+    }
+
+    pub fn get_execution_status(&self) -> WorkflowExecutionStatus {
+        WorkflowExecutionStatus {
+            task_statuses: self
+                .tasks
+                .iter()
+                .map(|task| task.get_execution_status())
+                .collect(),
+        }
+    }
+
+    pub fn is_finished(&self) -> bool {
+        self.tasks.iter().all(|task| task.is_succeeded())
     }
 }

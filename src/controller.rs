@@ -2,23 +2,18 @@ use std::any::Any;
 
 use crate::config::{Config, SchedulingAlgorithm};
 use crate::scheduler::{LJFScheduler, SJFScheduler, Scheduler};
-use crate::task::{TaskId, TaskStatus};
+use crate::task::{TaskExecutionStatus, TaskId, TaskStatus};
 use crate::worker::{SimpleWorker, Worker};
-use crate::workflow::{Workflow, WorkflowError};
+use crate::workflow::{Workflow, WorkflowError, WorkflowExecutionStatus};
 
 #[derive(Debug)]
-pub struct WorkflowExecutionStatus {
+pub struct ExecutionStatus<'a> {
     elapsed_unit: usize,
     // task_execution_statuses: Vec<TaskExecutionStatus>,
     worker_statuses: Vec<WorkerStatus>,
+    workflow_status: WorkflowExecutionStatus<'a>,
 }
 
-// pub struct TaskExecutionStatus {
-//     task_id: TaskId,
-//     status: TaskStatus,
-//     task_name: &'a str,
-//     progress: f32,
-// }
 #[derive(Debug)]
 pub struct WorkerStatus {
     worker_id: usize,
@@ -59,7 +54,7 @@ impl Controler {
         }
     }
 
-    pub fn tick(&mut self) -> WorkflowExecutionStatus {
+    pub fn tick(&mut self) -> ExecutionStatus {
         // While idle workers remain and ready tasks exist,
         // assign next task to the worker
         println!("{}", self.workflow.ready_tasks().len());
@@ -77,7 +72,7 @@ impl Controler {
 
         self.elapsed_unit += 1;
 
-        WorkflowExecutionStatus {
+        ExecutionStatus {
             elapsed_unit: self.elapsed_unit,
             worker_statuses: self
                 .workers
@@ -87,10 +82,11 @@ impl Controler {
                     task_id: worker.get_task_id(),
                 })
                 .collect(),
+            workflow_status: self.workflow.get_execution_status(),
         }
     }
 
     pub fn is_finished(&self) -> bool {
-        false
+        self.workflow.is_finished()
     }
 }
