@@ -34,7 +34,7 @@ impl simulator {
         while !self.controller.is_finished() {
             // sleep 1 seconds
             let status = self.controller.tick();
-            self.visualizer.tick(status);
+            self.visualizer.tick(&status);
         }
     }
 }

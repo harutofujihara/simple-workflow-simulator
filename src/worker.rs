@@ -12,6 +12,7 @@ pub trait Worker {
 
 #[derive(Default)]
 pub struct SimpleWorker {
+    pub id: usize,
     pub task_id: Option<TaskId>,
 }
 

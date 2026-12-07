@@ -127,7 +127,10 @@ impl Workflow {
     }
 
     fn get_task_by_id(&mut self, task_id: TaskId) -> &mut Task {
-        self.tasks.iter_mut().find(|t| t.id == task_id).unwrap()
+        self.tasks
+            .iter_mut()
+            .find(|t| t.get_id() == task_id)
+            .unwrap()
     }
 
     /// Start executing task

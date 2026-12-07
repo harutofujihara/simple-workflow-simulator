@@ -2,5 +2,5 @@
 count = 3
 
 [scheduler]
-# FIFO or SJF or LJF
-algorithm = "fifo"
+# sjf or ljf
+algorithm = "sjf"
