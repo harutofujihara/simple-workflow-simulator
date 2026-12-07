@@ -1,5 +1,6 @@
 use crate::task::Task;
 use crate::task::TaskId;
+use crate::task::TaskStatus;
 use crate::workflow_config::TaskConfig;
 use crate::workflow_config::WorkflowConfig;
 use std::collections::HashMap;
@@ -12,6 +13,7 @@ pub enum WorkflowStatus {
     Succeeded,
 }
 
+#[derive(Debug)]
 pub struct Workflow {
     name: String,
     tasks: Vec<Task>,
@@ -112,6 +114,11 @@ impl Workflow {
                 Task::new(
                     name_to_id[t.name.as_str()],
                     t.name.clone(),
+                    if t.dependencies.is_empty() {
+                        TaskStatus::Ready
+                    } else {
+                        TaskStatus::Waiting
+                    },
                     t.duration,
                     t.dependencies
                         .iter()
@@ -176,6 +183,7 @@ impl Workflow {
     /// otherwise false
     pub fn tick(&mut self, task_id: TaskId) -> bool {
         let task = self.get_task_by_id(task_id);
+
         task.tick();
 
         let is_succeeded = task.is_succeeded();
@@ -190,5 +198,12 @@ impl Workflow {
         self.tasks.iter_mut().for_each(|target| {
             target.resolve_dependency(task_id);
         });
+    }
+
+    pub fn get_task_name_by_id(&self, task_id: TaskId) -> Option<&str> {
+        self.tasks
+            .iter()
+            .find(|t| t.get_id() == task_id)
+            .map(|t| t.get_name())
     }
 }

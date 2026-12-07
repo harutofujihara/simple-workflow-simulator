@@ -8,6 +8,8 @@ pub trait Worker {
     fn deassign(&mut self);
     fn tick(&mut self, workflow: &mut Workflow);
     fn is_idle(&self) -> bool;
+    fn get_id(&self) -> usize;
+    fn get_task_id(&self) -> Option<TaskId>;
 }
 
 #[derive(Default)]
@@ -43,5 +45,13 @@ impl Worker for SimpleWorker {
             None => true,
             _ => false,
         }
+    }
+
+    fn get_id(&self) -> usize {
+        self.id
+    }
+
+    fn get_task_id(&self) -> Option<TaskId> {
+        self.task_id
     }
 }

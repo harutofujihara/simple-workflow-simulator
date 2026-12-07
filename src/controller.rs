@@ -2,24 +2,36 @@ use std::any::Any;
 
 use crate::config::{Config, SchedulingAlgorithm};
 use crate::scheduler::{LJFScheduler, SJFScheduler, Scheduler};
+use crate::task::{TaskId, TaskStatus};
 use crate::worker::{SimpleWorker, Worker};
 use crate::workflow::{Workflow, WorkflowError};
 
-pub struct WorkflowExecutionStatus<'a> {
+#[derive(Debug)]
+pub struct WorkflowExecutionStatus {
     elapsed_unit: usize,
-    worker_statuses: Vec<WorkerStatus<'a>>,
+    // task_execution_statuses: Vec<TaskExecutionStatus>,
+    worker_statuses: Vec<WorkerStatus>,
 }
 
-pub struct WorkerStatus<'a> {
+// pub struct TaskExecutionStatus {
+//     task_id: TaskId,
+//     status: TaskStatus,
+//     task_name: &'a str,
+//     progress: f32,
+// }
+#[derive(Debug)]
+pub struct WorkerStatus {
     worker_id: usize,
-    task_name: &'a str,
-    progress: f32,
+    task_id: Option<TaskId>,
+    // task_name: Option<&'a str>,
+    // progress: f32,
 }
 
 pub struct Controler {
     scheduler: Box<dyn Scheduler>,
     workers: Vec<Box<dyn Worker>>,
     workflow: Workflow,
+    elapsed_unit: usize,
 }
 
 impl Controler {
@@ -30,20 +42,28 @@ impl Controler {
         };
 
         let mut workers: Vec<Box<dyn Worker>> = vec![];
+        let mut worker_id = 1;
         for _ in 0..(config.worker.count) {
-            workers.push(Box::new(SimpleWorker::default()));
+            workers.push(Box::new(SimpleWorker {
+                id: worker_id,
+                task_id: None,
+            }));
+            worker_id += 1;
         }
 
         Self {
             scheduler: scheduler,
             workers,
             workflow,
+            elapsed_unit: 0,
         }
     }
 
     pub fn tick(&mut self) -> WorkflowExecutionStatus {
         // While idle workers remain and ready tasks exist,
         // assign next task to the worker
+        println!("{}", self.workflow.ready_tasks().len());
+        println!("!!!!!");
         while let Some(worker) = self.workers.iter_mut().find(|w| w.is_idle())
             && let Some(next_task_id) = self.scheduler.next_task(&self.workflow.ready_tasks())
         {
@@ -55,13 +75,18 @@ impl Controler {
             .iter_mut()
             .for_each(|worker| worker.tick(&mut self.workflow));
 
+        self.elapsed_unit += 1;
+
         WorkflowExecutionStatus {
-            elapsed_unit: 1,
-            worker_statuses: vec![WorkerStatus {
-                worker_id: todo!(),
-                task_name: "test",
-                progress: todo!(),
-            }],
+            elapsed_unit: self.elapsed_unit,
+            worker_statuses: self
+                .workers
+                .iter()
+                .map(|worker| WorkerStatus {
+                    worker_id: worker.get_id(),
+                    task_id: worker.get_task_id(),
+                })
+                .collect(),
         }
     }
 

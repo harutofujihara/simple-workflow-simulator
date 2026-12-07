@@ -1,5 +1,6 @@
 pub type TaskId = usize;
 
+#[derive(Debug)]
 pub enum TaskStatus {
     Waiting,
     Ready,
@@ -8,22 +9,31 @@ pub enum TaskStatus {
     Failed,
 }
 
+#[derive(Debug)]
 pub struct Task {
     id: TaskId,
     name: String,
     status: TaskStatus,
     duration: usize,
+    processed_duration: usize,
     dependencies: Vec<TaskId>,
     // retry_count: u8,
 }
 
 impl Task {
-    pub fn new(id: TaskId, name: String, duration: usize, dependencies: Vec<TaskId>) -> Self {
+    pub fn new(
+        id: TaskId,
+        name: String,
+        status: TaskStatus,
+        duration: usize,
+        dependencies: Vec<TaskId>,
+    ) -> Self {
         Self {
             id,
             name,
-            status: TaskStatus::Waiting,
+            status,
             duration,
+            processed_duration: 0,
             dependencies,
         }
     }
@@ -33,9 +43,9 @@ impl Task {
     }
 
     pub fn tick(&mut self) {
-        self.duration -= 1;
+        self.processed_duration += 1;
 
-        if self.duration <= 0 {
+        if self.duration == self.processed_duration {
             self.status = TaskStatus::Succeeded;
         }
     }
@@ -68,7 +78,19 @@ impl Task {
         self.id
     }
 
+    pub fn get_name(&self) -> &str {
+        &self.name
+    }
+
     pub fn get_duration(&self) -> usize {
         self.duration
     }
+
+    pub fn get_progress(&self) -> f32 {
+        (self.processed_duration) as f32 / (self.duration) as f32
+    }
+
+    // pub fn get_execution_status(&self) -> TaskExecutionStatus {
+    //     todo!()
+    // }
 }
