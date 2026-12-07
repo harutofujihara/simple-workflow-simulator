@@ -1,6 +1,5 @@
 [worker]
-count = 3
+count = 2
 
 [scheduler]
-# sjf or ljf
 algorithm = "sjf"

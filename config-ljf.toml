@@ -1,0 +1,5 @@
+[worker]
+count = 2
+
+[scheduler]
+algorithm = "ljf"
