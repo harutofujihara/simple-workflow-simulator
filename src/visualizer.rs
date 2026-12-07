@@ -1,9 +1,13 @@
 use crate::{controller::ExecutionStatus, worker, workflow::Workflow};
 use std::io::{self, Write};
+
 pub trait Visualizer {
+    fn init(&self) -> io::Result<()>;
     fn render(&self, status: &ExecutionStatus) -> io::Result<()>;
+    fn finish(&self, status: &ExecutionStatus) -> io::Result<()>;
 }
 
+#[derive(Default)]
 pub struct TuiVisualizer {}
 
 impl TuiVisualizer {
@@ -13,12 +17,8 @@ impl TuiVisualizer {
 
         format!("{}{}", "█".repeat(filled), "░".repeat(width - filled))
     }
-}
 
-impl Visualizer for TuiVisualizer {
-    fn render(&self, status: &ExecutionStatus) -> io::Result<()> {
-        print!("\x1b[H\x1b[2J");
-
+    fn draw(&self, status: &ExecutionStatus) -> io::Result<()> {
         println!(
             "| {:10} | {:10} | {:20} | Progress",
             "Worker", "Status", "Task"
@@ -56,5 +56,24 @@ impl Visualizer for TuiVisualizer {
         println!("\nElapsed time: {} seconds", status.elapsed_unit);
 
         io::stdout().flush()
+    }
+}
+impl Visualizer for TuiVisualizer {
+    fn init(&self) -> io::Result<()> {
+        // switch Alternate Screen Buffer
+        print!("\x1b[?1049h");
+        io::stdout().flush()
+    }
+
+    fn render(&self, status: &ExecutionStatus) -> io::Result<()> {
+        // move cursor top left and erase rendering
+        print!("\x1b[H\x1b[2J");
+        self.draw(status)
+    }
+
+    fn finish(&self, status: &ExecutionStatus) -> io::Result<()> {
+        // close Alternate Screen Buffer
+        print!("\x1b[?1049l");
+        self.draw(status)
     }
 }

@@ -81,6 +81,20 @@ impl Controler {
             workflow_status: self.workflow.get_execution_status(),
         }
     }
+    pub fn status(&self) -> ExecutionStatus {
+        ExecutionStatus {
+            elapsed_unit: self.elapsed_unit,
+            worker_statuses: self
+                .workers
+                .iter()
+                .map(|worker| WorkerStatus {
+                    worker_id: worker.get_id(),
+                    task_id: worker.get_task_id(),
+                })
+                .collect(),
+            workflow_status: self.workflow.get_execution_status(),
+        }
+    }
 
     pub fn is_finished(&self) -> bool {
         self.workflow.is_finished()
