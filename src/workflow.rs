@@ -1,3 +1,6 @@
+//! Defines workflows that has tasks consisting DAG structure
+//! Provides constructor, validation, tick operation
+
 use crate::task::Task;
 use crate::task::TaskExecutionStatus;
 use crate::task::TaskId;
@@ -7,29 +10,35 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::collections::VecDeque;
 
+/// The workflow execution status representation for visualization
 #[derive(Debug)]
 pub struct WorkflowExecutionStatus<'a> {
     pub workflow_name: &'a str,
     pub task_statuses: Vec<TaskExecutionStatus<'a>>,
 }
 
+/// A DAG-based Workflow representation
 #[derive(Debug)]
 pub struct Workflow {
     name: String,
     tasks: Vec<Task>,
 }
 
-/// An invalid board size or move.
+/// Invalid Workflow
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorkflowError {
-    // Invalid DAG, duplicate tasks
-    Invalid,
+    InvalidDAG,
+    DuplicateTaskNames,
 }
+
 impl std::fmt::Display for WorkflowError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Invalid {} => {
-                write!(f, "invalid dag")
+            Self::InvalidDAG {} => {
+                write!(f, "Invalid DAG")
+            }
+            Self::DuplicateTaskNames {} => {
+                write!(f, "Duplicate task names are detected. They must be unique.")
             }
         }
     }
@@ -47,7 +56,7 @@ impl Workflow {
     fn validate_no_duplicate(config: &WorkflowConfig) -> Result<(), WorkflowError> {
         let task_names: Vec<&str> = config.tasks.iter().map(|t| t.name.as_str()).collect();
         if Self::has_duplicate_strings(&task_names) {
-            Err(WorkflowError::Invalid)
+            Err(WorkflowError::DuplicateTaskNames)
         } else {
             Ok(())
         }
@@ -88,7 +97,7 @@ impl Workflow {
         }
 
         if passed_count != config.tasks.len() {
-            return Err(WorkflowError::Invalid);
+            return Err(WorkflowError::InvalidDAG);
         }
 
         Ok(())
@@ -129,6 +138,11 @@ impl Workflow {
         }
     }
 
+    /// Make a new workflow with the given workflow structure
+    ///
+    /// # Errors
+    /// Returns [`WorkflowError::InvalidDAG`] unless the graph meets the DAG properties
+    /// Returns [`WorkflowError::DuplicateTaskNames`] unless each task name is unique
     pub fn new(config: &WorkflowConfig) -> Result<Self, WorkflowError> {
         Self::validate_no_duplicate(config)?;
         Self::validate_dag_structure(config)?;
@@ -136,10 +150,12 @@ impl Workflow {
         Ok(Self::build_workflow(config))
     }
 
+    /// Returns tasks that can be assign workers
     pub fn ready_tasks(&self) -> Vec<&Task> {
         self.tasks.iter().filter(|t| t.is_ready()).collect()
     }
 
+    /// Get mutable reference of Task specified the ginve Task Id
     fn get_task_by_id(&mut self, task_id: TaskId) -> &mut Task {
         self.tasks
             .iter_mut()
@@ -150,10 +166,7 @@ impl Workflow {
     /// Start executing task
     /// if task duration is zero from the beginning,
     /// it's immediately done
-    ///
-    /// # Returns
-    /// true if the task is completed
-    /// otherwise false
+    /// Returns true if the task is completed otherwise false
     pub fn start_task(&mut self, task_id: TaskId) -> bool {
         let task = self.get_task_by_id(task_id);
         task.start();
@@ -168,10 +181,7 @@ impl Workflow {
 
     /// progress task
     ///
-    /// # Returns
-    ///
-    /// true if the task is completed
-    /// otherwise false
+    /// Returns true if the task is completed otherwise false
     pub fn tick(&mut self, task_id: TaskId) -> bool {
         let task = self.get_task_by_id(task_id);
 
@@ -185,12 +195,14 @@ impl Workflow {
         is_succeeded
     }
 
+    /// Resolve dependencies of the given Task Id
     fn resolve_dependency(&mut self, task_id: TaskId) {
         self.tasks.iter_mut().for_each(|target| {
             target.resolve_dependency(task_id);
         });
     }
 
+    /// Return the workflow progress status for visualization
     pub fn get_execution_status(&self) -> WorkflowExecutionStatus<'_> {
         WorkflowExecutionStatus {
             workflow_name: &self.name,
@@ -202,6 +214,7 @@ impl Workflow {
         }
     }
 
+    /// Returns if the workflow is completed
     pub fn is_finished(&self) -> bool {
         self.tasks.iter().all(|task| task.is_succeeded())
     }
