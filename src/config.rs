@@ -1,5 +1,8 @@
+//! Structures for the deserialized given config file
+
 use serde::Deserialize;
 
+/// The available scheduling algorithm options
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SchedulingAlgorithm {
@@ -7,6 +10,7 @@ pub enum SchedulingAlgorithm {
     Ljf,
 }
 
+/// The deserialized config representation
 #[derive(Debug, Deserialize)]
 pub struct Config {
     pub worker: WorkerConfig,

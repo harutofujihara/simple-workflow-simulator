@@ -1,11 +1,17 @@
+//! A scheduler decide how to prioritizes and selects tasks
+
 use crate::task::{Task, TaskId};
 
+/// A scheduler responsible for selecting the next task.
 pub trait Scheduler {
     /// if ready_tasks is empty, return None
     fn next_task(&self, ready_tasks: &[&Task]) -> Option<TaskId>;
 }
 
+/// A scheduler that prioritizes tasks with the shortest duration.
 pub struct SJFScheduler;
+
+/// A scheduler that prioritizes tasks with the longest duration.
 pub struct LJFScheduler;
 
 impl Scheduler for SJFScheduler {

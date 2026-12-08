@@ -1,23 +1,27 @@
+//! Manages task execution and workflow state transitions.
+
 use crate::config::{Config, SchedulingAlgorithm};
 use crate::scheduler::{LJFScheduler, SJFScheduler, Scheduler};
 use crate::task::TaskId;
 use crate::worker::{SimpleWorker, Worker};
 use crate::workflow::{Workflow, WorkflowExecutionStatus};
 
+/// The status of the workflow execution
 #[derive(Debug)]
 pub struct ExecutionStatus<'a> {
     pub elapsed_unit: usize,
-    // task_execution_statuses: Vec<TaskExecutionStatus>,
     pub worker_statuses: Vec<WorkerStatus>,
     pub workflow_status: WorkflowExecutionStatus<'a>,
 }
 
+/// The status of workers
 #[derive(Debug)]
 pub struct WorkerStatus {
     pub worker_id: usize,
     pub task_id: Option<TaskId>,
 }
 
+/// The controller orchestrate the workflow execution
 pub struct Controler {
     scheduler: Box<dyn Scheduler>,
     workers: Vec<Box<dyn Worker>>,
@@ -26,6 +30,7 @@ pub struct Controler {
 }
 
 impl Controler {
+    /// Make a new controller with the given config and workflow
     pub fn new(workflow: Workflow, config: Config) -> Self {
         let scheduler: Box<dyn Scheduler> = match config.scheduler.algorithm {
             SchedulingAlgorithm::Sjf => Box::new(SJFScheduler),
@@ -45,6 +50,9 @@ impl Controler {
         }
     }
 
+    /// Tick the execution
+    /// Assign tasks to workers and make them tick
+    /// Returns the progress and status of the execution
     pub fn tick(&mut self) -> ExecutionStatus<'_> {
         // deassign tasks completed from worker
         self.workers.iter_mut().for_each(|worker| worker.pre_tick());
@@ -77,6 +85,8 @@ impl Controler {
             workflow_status: self.workflow.get_execution_status(),
         }
     }
+
+    /// Returns the current progress and status of the execution
     pub fn status(&self) -> ExecutionStatus<'_> {
         ExecutionStatus {
             elapsed_unit: self.elapsed_unit,
@@ -92,6 +102,7 @@ impl Controler {
         }
     }
 
+    /// Returns if the workflow execution is finished
     pub fn is_finished(&self) -> bool {
         self.workflow.is_finished()
     }

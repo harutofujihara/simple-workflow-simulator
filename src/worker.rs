@@ -1,5 +1,8 @@
+//! Defines workers responsible for executing assigned tasks
+
 use crate::{task::TaskId, workflow::Workflow};
 
+/// A worker execute tasks
 pub trait Worker {
     fn pre_tick(&mut self);
     fn assign_task(&mut self, workflow: &mut Workflow, task_id: TaskId);
@@ -10,13 +13,19 @@ pub trait Worker {
     fn get_task_id(&self) -> Option<TaskId>;
 }
 
+/// The simplest worker, executing tasks naively
 #[derive(Default)]
 pub struct SimpleWorker {
+    /// worker Id
     pub id: usize,
+    /// assigned Task Id
+    /// If this is not assigned, the the worker is IDLE
     pub task_id: Option<TaskId>,
     prev_task_completed: bool,
 }
+
 impl SimpleWorker {
+    /// Make a new SimpleWorker with the given Id
     pub fn new(id: usize) -> Self {
         Self {
             id,

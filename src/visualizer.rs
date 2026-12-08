@@ -1,12 +1,18 @@
+//! Provides terminal visualization for the workflow simulator.
+//!
+//! A substantial portion of this module was implemented with AI assistance.
+
 use crate::controller::ExecutionStatus;
 use std::io::{self, Write};
 
+/// A visualizer responsible for displaying the workflow progress
 pub trait Visualizer {
     fn init(&self) -> io::Result<()>;
     fn render(&self, status: &ExecutionStatus) -> io::Result<()>;
     fn finish(&self, status: &ExecutionStatus) -> io::Result<()>;
 }
 
+/// A visualizer displaying the progress through Terminal
 #[derive(Default)]
 pub struct TuiVisualizer {}
 
@@ -59,6 +65,7 @@ impl TuiVisualizer {
         io::stdout().flush()
     }
 }
+
 impl Visualizer for TuiVisualizer {
     fn init(&self) -> io::Result<()> {
         // switch Alternate Screen Buffer

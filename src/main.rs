@@ -27,6 +27,7 @@ struct Args {
     workflow: String,
 }
 
+/// Run the CLI simulation
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = Args::parse();
 
