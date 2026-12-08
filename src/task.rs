@@ -57,6 +57,9 @@ impl Task {
     /// Make the status Running
     pub fn start(&mut self) {
         self.status = TaskStatus::Running;
+        if self.duration == 0 {
+            self.status = TaskStatus::Succeeded;
+        }
     }
 
     /// Tick running task
