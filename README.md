@@ -94,6 +94,8 @@ Workflow: scheduling-comparison
 Elapsed time: 11 seconds
 ```
 
+By changing the workflow structure, the number of workers, and the scheduling algorithm, we can observe different emergent behaviors at the workflow level.
+
 ## Testing
 Some components files includes minimum unit tests.
 ```sh
@@ -104,11 +106,22 @@ I checked the behavior by executing the cli.
 I also did some monkey testings with different workflows or configurations.
 
 ## Project Review
+- I felt like I didn't understand the ownership system and the lifetimes well enough to utilize them effectively. However, I also found that the excellent compiler suggestions enabled me to at least make the program work.
+- I was able to leverage traits and trait objects to abstract and separate behaviors.
+- In this project I didn't tackle lower layers or system programming. I want to explore such areas in Rust next time so that I can understand more how we benefit from Rust in such areas.
 
+I'm somewhat satisfied in that I managed to build something that works largely as originally intended.
+However, there were some parts that I couldn't implement well as I expected or had to leave out due to time and size concern.
 
-### todo in the future
-- [] Introduce failure rate and retry count
-- [] 
+- I omitted the failure rate and retry mechanisms that I intended at first.
+- Workflow progress history is not saved anywhere. Kind of output files or	richer visualization is needed.
+
+There is also room for improvement
+
+- Introduce resource consumptions such as each worker's CPU or memory limits considerations.
+- Expand the options of some components such as worker, scheduler, and visualizer since I tried to make them interchangeable.
+- Enable multiple execution simulations simultaneously. It requires refactoring and reconsidering the architecture to resolve tight coupling.
+
 
 ## AI acknowledgement
 I designed and implement most parts of the code myself.
@@ -117,7 +130,7 @@ However, I utilized ChatGPT assistance in some parts including:
 
 - Units tests were generated with AI assistance.
 - Terminal visualization code was generated with AI assistance.
-- Sample workflow configuration was generated with AI assistance.
+- A sample `workflow.toml` was generated with AI assistance.
 - Toml file deserialization code was generated with AI assistance.
 - I discussed a few parts regarding the architecture, such as components and responsibilities separations.
 
