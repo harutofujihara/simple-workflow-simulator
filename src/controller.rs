@@ -38,7 +38,7 @@ impl Controler {
         };
 
         let mut workers: Vec<Box<dyn Worker>> = vec![];
-        for worker_id in (1..).take(config.worker.count) {
+        for worker_id in (1..).take(config.worker.count.into()) {
             workers.push(Box::new(SimpleWorker::new(worker_id)));
         }
 
