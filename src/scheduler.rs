@@ -48,6 +48,7 @@ impl Scheduler for LJFScheduler {
     }
 }
 
+// The following tests were generated with AI assistance.
 #[cfg(test)]
 mod tests {
     use super::*;

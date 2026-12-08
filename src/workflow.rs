@@ -219,3 +219,116 @@ impl Workflow {
         self.tasks.iter().all(|task| task.is_succeeded())
     }
 }
+
+// The following tests were generated with AI assistance.
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse_config(content: &str) -> WorkflowConfig {
+        toml::from_str(content).unwrap()
+    }
+
+    #[test]
+    fn rejects_duplicate_task_names() {
+        let config = parse_config(
+            r#"
+            name = "test"
+
+            [[tasks]]
+            name = "A"
+            duration = 1
+            dependencies = []
+
+            [[tasks]]
+            name = "A"
+            duration = 2
+            dependencies = []
+        "#,
+        );
+
+        assert!(matches!(
+            Workflow::new(&config),
+            Err(WorkflowError::DuplicateTaskNames)
+        ));
+    }
+
+    #[test]
+    fn rejects_cyclic_dependencies() {
+        let config = parse_config(
+            r#"
+            name = "test"
+
+            [[tasks]]
+            name = "A"
+            duration = 1
+            dependencies = ["B"]
+
+            [[tasks]]
+            name = "B"
+            duration = 1
+            dependencies = ["A"]
+        "#,
+        );
+
+        assert!(matches!(
+            Workflow::new(&config),
+            Err(WorkflowError::InvalidDAG)
+        ));
+    }
+
+    #[test]
+    fn rejects_missing_dependency() {
+        let config = parse_config(
+            r#"
+            name = "test"
+
+            [[tasks]]
+            name = "A"
+            duration = 1
+            dependencies = ["B"]
+        "#,
+        );
+
+        assert!(matches!(
+            Workflow::new(&config),
+            Err(WorkflowError::InvalidDAG)
+        ));
+    }
+
+    #[test]
+    fn executes_tasks_in_dependency_order() {
+        let config = parse_config(
+            r#"
+            name = "test"
+
+            [[tasks]]
+            name = "A"
+            duration = 1
+            dependencies = []
+
+            [[tasks]]
+            name = "B"
+            duration = 1
+            dependencies = ["A"]
+        "#,
+        );
+
+        let mut workflow = Workflow::new(&config).unwrap();
+
+        assert_eq!(workflow.ready_tasks().len(), 1);
+        assert_eq!(workflow.ready_tasks()[0].get_id(), 1);
+
+        workflow.start_task(1);
+        assert!(workflow.ready_tasks().is_empty());
+
+        assert!(workflow.tick(1));
+        assert_eq!(workflow.ready_tasks().len(), 1);
+        assert_eq!(workflow.ready_tasks()[0].get_id(), 2);
+        assert!(!workflow.is_finished());
+
+        workflow.start_task(2);
+        assert!(workflow.tick(2));
+        assert!(workflow.is_finished());
+    }
+}

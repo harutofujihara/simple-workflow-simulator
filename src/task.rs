@@ -115,3 +115,43 @@ impl Task {
         }
     }
 }
+
+// The following tests were generated with AI assistance.
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn task_execution() {
+        let mut task = Task::new(1, "A".into(), TaskStatus::Ready, 2, vec![]);
+
+        task.start();
+        assert!(matches!(task.status, TaskStatus::Running));
+
+        task.tick();
+        assert!(!task.is_succeeded());
+
+        task.tick();
+        assert!(task.is_succeeded());
+    }
+
+    #[test]
+    fn task_becomes_ready_after_dependencies_resolved() {
+        let mut task = Task::new(3, "C".into(), TaskStatus::Waiting, 2, vec![1, 2]);
+
+        task.resolve_dependency(1);
+        assert!(!task.is_ready());
+
+        task.resolve_dependency(2);
+        assert!(task.is_ready());
+    }
+
+    #[test]
+    fn zero_duration_task_succeeds_immediately() {
+        let mut task = Task::new(1, "A".into(), TaskStatus::Ready, 0, vec![]);
+
+        task.start();
+
+        assert!(task.is_succeeded());
+    }
+}

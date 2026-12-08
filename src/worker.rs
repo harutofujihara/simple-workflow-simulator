@@ -77,3 +77,46 @@ impl Worker for SimpleWorker {
         self.task_id
     }
 }
+
+// The following tests were generated with AI assistance.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::workflow_config::WorkflowConfig;
+
+    #[test]
+    fn worker_executes_and_releases_task() {
+        let config: WorkflowConfig = toml::from_str(
+            r#"
+            name = "test"
+
+            [[tasks]]
+            name = "A"
+            duration = 2
+            dependencies = []
+        "#,
+        )
+        .unwrap();
+
+        let mut workflow = Workflow::new(&config).unwrap();
+        let mut worker = SimpleWorker::new(1);
+
+        assert!(worker.is_idle());
+
+        worker.assign_task(&mut workflow, 1);
+        assert_eq!(worker.get_task_id(), Some(1));
+        assert!(!worker.is_idle());
+
+        worker.tick(&mut workflow);
+        assert!(!workflow.is_finished());
+
+        worker.pre_tick();
+        assert!(!worker.is_idle());
+
+        worker.tick(&mut workflow);
+        assert!(workflow.is_finished());
+
+        worker.pre_tick();
+        assert!(worker.is_idle());
+    }
+}

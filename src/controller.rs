@@ -107,3 +107,133 @@ impl Controler {
         self.workflow.is_finished()
     }
 }
+
+// The following tests were generated with AI assistance.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::workflow_config::WorkflowConfig;
+
+    fn create_controller(algorithm: &str, workflow_toml: &str) -> Controler {
+        let config: Config = toml::from_str(&format!(
+            r#"
+            [worker]
+            count = 2
+
+            [scheduler]
+            algorithm = "{algorithm}"
+            "#
+        ))
+        .unwrap();
+
+        let workflow_config: WorkflowConfig = toml::from_str(workflow_toml).unwrap();
+
+        let workflow = Workflow::new(&workflow_config).unwrap();
+
+        Controler::new(workflow, config)
+    }
+
+    const WORKFLOW: &str = r#"
+        name = "test-workflow"
+
+        [[tasks]]
+        name = "A"
+        duration = 2
+        dependencies = []
+
+        [[tasks]]
+        name = "B"
+        duration = 3
+        dependencies = []
+
+        [[tasks]]
+        name = "C"
+        duration = 1
+        dependencies = ["A", "B"]
+    "#;
+
+    #[test]
+    fn initial_status() {
+        let controller = create_controller("sjf", WORKFLOW);
+        let status = controller.status();
+
+        assert_eq!(status.elapsed_unit, 0);
+        assert_eq!(status.worker_statuses.len(), 2);
+        assert!(status.worker_statuses.iter().all(|w| w.task_id.is_none()));
+        assert!(!controller.is_finished());
+    }
+
+    #[test]
+    fn executes_workflow_in_parallel() {
+        let mut controller = create_controller("sjf", WORKFLOW);
+
+        for _ in 0..4 {
+            assert!(!controller.is_finished());
+            controller.tick();
+        }
+
+        assert!(controller.is_finished());
+        assert_eq!(controller.status().elapsed_unit, 4);
+    }
+
+    #[test]
+    fn scheduling_algorithm_affects_execution_time() {
+        let workflow = r#"
+            name = "scheduling-test"
+
+            [[tasks]]
+            name = "A"
+            duration = 4
+            dependencies = []
+
+            [[tasks]]
+            name = "B"
+            duration = 4
+            dependencies = []
+
+            [[tasks]]
+            name = "C"
+            duration = 8
+            dependencies = []
+        "#;
+
+        for (algorithm, expected_ticks) in [("sjf", 12), ("ljf", 8)] {
+            let mut controller = create_controller(algorithm, workflow);
+
+            for _ in 0..expected_ticks {
+                assert!(!controller.is_finished());
+                controller.tick();
+            }
+
+            assert!(controller.is_finished());
+            assert_eq!(controller.status().elapsed_unit, expected_ticks);
+        }
+    }
+
+    #[test]
+    fn executes_workflow_with_zero_duration_task() {
+        let workflow = r#"
+        name = "test"
+
+        [[tasks]]
+        name = "A"
+        duration = 0
+        dependencies = []
+
+        [[tasks]]
+        name = "B"
+        duration = 2
+        dependencies = ["A"]
+    "#;
+
+        let mut controller = create_controller("sjf", workflow);
+
+        controller.tick();
+        assert!(!controller.is_finished());
+
+        controller.tick();
+        assert!(controller.is_finished());
+
+        assert_eq!(controller.status().elapsed_unit, 2);
+    }
+}
