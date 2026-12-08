@@ -9,19 +9,19 @@ This is the project for the CS-523 course at PSU.
 
 ## Quickstart
 ```sh
-$ git clone https://github.com/harutofujihara/simple-workflow-simulator.git
-$ cd simple-workflow-simulator
-$ cargo run
+% git clone https://github.com/harutofujihara/simple-workflow-simulator.git
+% cd simple-workflow-simulator
+% cargo run
 ```
 
 ## Usage
 To execute simulation, run the command below:
 ```
-$ cargo run --config <config_toml_file_path> --workflow <workflow_toml_file_path>
+% cargo run --config <config_toml_file_path> --workflow <workflow_toml_file_path>
 ```
 For example,
 ```
-$ cargo run --config sjf_config.toml --workflow approval_workflow.toml
+% cargo run --config sjf_config.toml --workflow approval_workflow.toml
 ```
 
 Arguments are optional. If they are not given, fallback to `config.toml` and `workflow.toml` respectively.
@@ -35,7 +35,7 @@ count = 2
 [scheduler]
 # Scheduling algorithm
 #
-# In this project, the scheduling algorithm refers to how to choose next task
+# In this project, the scheduling algorithm refers to how to choose next one from multiple ready tasks
 # when there is at least one idle worker and multiple ready tasks.
 #
 # You can choose sjf or ljf
@@ -93,3 +93,31 @@ Workflow: scheduling-comparison
 Elapsed time: 11 seconds
 ```
 
+## Testing
+Some components files includes minimum unit tests.
+```sh
+% cargo test
+```
+
+I checked the behavior by executing the cli.
+I also did some monkey testings with different workflows or configurations.
+
+## Project Review
+
+
+## AI acknowledgement
+I designed and implement most parts of the code myself.
+
+However, I utilized ChatGPT assistance in some parts including:
+
+- Units tests were generated with AI assistance.
+- Terminal visualization code was generated with AI assistance.
+- Sample workflow configuration was generated with AI assistance.
+- Toml file deserialization code was generated with AI assistance.
+- I discussed a few parts regarding the architecture, such as components and responsibilities separations.
+
+## License
+This project is licensed under either of
+
+- [MIT License](LICENSE-MIT)
+- [Apache License, Version 2.0](LICENSE-APACHE)
