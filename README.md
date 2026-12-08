@@ -2,7 +2,8 @@
 Haruto Fujihara 2026
 
 Simple Workflow Simulator is a simulation of a simple DAG-based workflow system, written in Rust.
-A workflow consists of tasks with dependencies, task duration, failure rate, and retry count.
+A workflow consists of tasks with dependencies, task duration.
+The scheduling algorithm in which the next task is prioritized is allowed to switch to observe the behavior differences.
 The simulator displays workflow progress through a simple TUI.
 
 This is the project for the CS-523 course at PSU.
