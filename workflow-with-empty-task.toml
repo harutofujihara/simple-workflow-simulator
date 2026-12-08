@@ -1,0 +1,39 @@
+# Sample workflow containing empty task node
+#
+#           extract(1)
+#               |
+#               v
+#           empty(0)
+#          /          \
+#         v            v
+#     transform1(4)  transform2(3)
+#         \            /
+#          v          v
+#             load(2)
+
+name = "include-empty-task"
+
+[[tasks]]
+name = "extract"
+duration = 1
+dependencies = []
+
+[[tasks]]
+name = "empty"
+duration = 0
+dependencies = ["extract"]
+
+[[tasks]]
+name = "transform1"
+duration = 4
+dependencies = ["empty"]
+
+[[tasks]]
+name = "transform2"
+duration = 3
+dependencies = ["empty"]
+
+[[tasks]]
+name = "load"
+duration = 2
+dependencies = ["transform1", "transform2"]
