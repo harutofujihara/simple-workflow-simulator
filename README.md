@@ -16,16 +16,16 @@ This is the project for the CS-523 course at PSU.
 ```
 
 ## Usage
-To execute simulation, run the command below:
+To execute the simulation, run the command below:
 ```
-% cargo run --config <config_toml_file_path> --workflow <workflow_toml_file_path>
+% cargo run -- [--config <config_file>] [--workflow <workflow_file>]
 ```
 For example,
 ```
-% cargo run --config sjf_config.toml --workflow approval_workflow.toml
+% cargo run -- --config config.toml --workflow workflow.toml
 ```
 
-Arguments are optional. If they are not given, fallback to `config.toml` and `workflow.toml` respectively.
+Both arguments are optional. If they are not given, fallback to `config.toml` and `workflow.toml` respectively.
 
 ## Configuration
 ### Simulation Configuration Example (config.toml)
@@ -43,7 +43,7 @@ count = 2
 algorithm = "sjf"
 ```
 
-### Workflow Example (workflow.yaml)
+### Workflow Example (workflow.toml)
 Task names must be unique, and dependencies must form a directed acyclic graph (DAG).
 ```toml
 name = "mini-ex-etl"
@@ -105,6 +105,10 @@ I also did some monkey testings with different workflows or configurations.
 
 ## Project Review
 
+
+### todo in the future
+- [] Introduce failure rate and retry count
+- [] 
 
 ## AI acknowledgement
 I designed and implement most parts of the code myself.
