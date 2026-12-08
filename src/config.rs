@@ -1,5 +1,7 @@
 //! Structures for the deserialized given config file
 
+use std::num::NonZeroUsize;
+
 use serde::Deserialize;
 
 /// The available scheduling algorithm options
@@ -19,7 +21,7 @@ pub struct Config {
 
 #[derive(Debug, Deserialize)]
 pub struct WorkerConfig {
-    pub count: usize,
+    pub count: NonZeroUsize,
 }
 
 #[derive(Debug, Deserialize)]
