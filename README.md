@@ -106,7 +106,7 @@ I checked the behavior by executing the cli.
 I also did some monkey testings with different workflows or configurations.
 
 ## Project Review
-- I felt like I didn't understand the ownership system and the lifetimes well enough to utilize them effectively. However, I also found that the excellent compiler suggestions enabled me to at least make the program work.
+- My understanding about the ownership system and the lifetimes is not enough to utilize them effectively. However, I also found that the excellent compiler suggestions enabled me to at least make the program work.
 - I was able to leverage traits and trait objects to abstract and separate behaviors.
 - In this project I didn't tackle lower layers or system programming. I want to explore such areas in Rust next time so that I can understand more how we benefit from Rust in such areas.
 
