@@ -116,7 +116,7 @@ However, there were some parts that I couldn't implement well as I expected or h
 - I omitted the failure rate and retry mechanisms that I intended at first.
 - Workflow progress history is not saved anywhere. Kind of output files or	richer visualization is needed.
 
-There is also room for improvement
+There is also room for improvement in the future
 
 - Introduce resource consumptions such as each worker's CPU or memory limits considerations.
 - Expand the options of some components such as worker, scheduler, and visualizer since I tried to make them interchangeable.
