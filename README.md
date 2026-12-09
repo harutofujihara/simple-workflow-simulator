@@ -97,7 +97,7 @@ Elapsed time: 11 seconds
 By changing the workflow structure, the number of workers, and the scheduling algorithm, we can observe different emergent behaviors at the workflow level.
 
 ## Testing
-Some components files includes minimum unit tests.
+Some component files include basic unit tests.
 ```sh
 % cargo test
 ```
@@ -124,11 +124,11 @@ There is also room for improvement
 
 
 ## AI acknowledgement
-I designed and implement most parts of the code myself.
+I designed and implemented most parts of the code myself.
 
 However, I utilized ChatGPT assistance in some parts including:
 
-- Units tests were generated with AI assistance.
+- Unit tests were generated with AI assistance.
 - Terminal visualization code was generated with AI assistance.
 - A sample `workflow.toml` was generated with AI assistance.
 - Toml file deserialization code was generated with AI assistance.
