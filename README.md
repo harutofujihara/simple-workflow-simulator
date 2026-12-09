@@ -22,7 +22,7 @@ To execute the simulation, run the command below:
 ```
 For example,
 ```
-% cargo run -- --config config.toml --workflow workflow.toml
+% cargo run -- --config config-ljf.toml --workflow workflow-with-empty-task.toml
 ```
 
 Both arguments are optional. If they are not given, fallback to `config.toml` and `workflow.toml` respectively.
